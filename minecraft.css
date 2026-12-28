@@ -214,6 +214,39 @@ button, a { font: inherit; }
   line-height: 1.55;
 }
 
+.mobile-break { display: none; }
+
+.edition-tags {
+  display: flex;
+  gap: 8px;
+  margin: -13px 0 25px;
+}
+
+.edition-tags span {
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.2);
+  color: #dae2dc;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .11em;
+}
+
+.edition-tags span:last-child {
+  border-color: rgba(166, 207, 69, .6);
+  color: var(--lime);
+}
+
+.connection-note {
+  margin: 11px 0 0;
+  color: #aeb8b3;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.connection-note span { padding: 0 6px; color: var(--lime); }
+
 .hero-actions {
   display: flex;
   align-items: center;
@@ -699,6 +732,7 @@ footer p {
   .server-status { margin-bottom: 22px; }
   .eyebrow { font-size: 10px; }
   .hero h1 { max-width: 370px; font-size: 54px; }
+  .mobile-break { display: initial; }
   .hero-lead { max-width: 360px; font-size: 15px; }
   .hero-actions { align-items: stretch; flex-direction: column; width: 100%; }
   .copy-button { min-width: 0; width: 100%; }

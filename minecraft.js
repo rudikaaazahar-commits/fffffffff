@@ -1,4 +1,5 @@
 const SERVER_ADDRESS = "";
+const BEDROCK_PORT = "19132";
 const DISCORD_URL = "";
 
 const serverAddress = document.getElementById("serverAddress");
@@ -7,6 +8,7 @@ const copyLabel = document.getElementById("copyLabel");
 const status = document.getElementById("serverStatus");
 const statusText = document.getElementById("statusText");
 const onlineCount = document.getElementById("onlineCount");
+const connectionNote = document.getElementById("connectionNote");
 const discordLink = document.getElementById("discordLink");
 const toast = document.getElementById("toast");
 const menuButton = document.getElementById("menuButton");
@@ -16,6 +18,9 @@ serverAddress.textContent = SERVER_ADDRESS || "IP ще не налаштован
 copyButton.disabled = !SERVER_ADDRESS;
 copyButton.style.opacity = SERVER_ADDRESS ? "1" : ".72";
 copyLabel.textContent = SERVER_ADDRESS ? "Скопіювати" : "Очікується";
+if (SERVER_ADDRESS) {
+  connectionNote.innerHTML = `Java: ${SERVER_ADDRESS} <span>•</span> Bedrock: ${SERVER_ADDRESS}:${BEDROCK_PORT}`;
+}
 
 if (!DISCORD_URL) {
   discordLink.setAttribute("href", "#join");
