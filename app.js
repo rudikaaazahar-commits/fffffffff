@@ -5,8 +5,41 @@ const state = {
   filter: "all",
   hasFetched: false,
   fetching: false,
-  lastUpdated: null
+  lastUpdated: null,
+  directSource: false
 };
+
+const TRYVOHA_API = "https://tryvoha.online/api/v1/alerts";
+
+const TRYVOHA_REGION_SLUGS = new Map([
+  ["Вінницька", ["vinnycka-oblast", "vinnytska-oblast"]],
+  ["Волинська", ["volinska-oblast", "volynska-oblast"]],
+  ["Дніпропетровська", ["dnipropetrovska", "dnipropetrovska-oblast"]],
+  ["Донецька", ["donecka-oblast", "donetska-oblast"]],
+  ["Житомирська", ["zytomyrska-oblast", "zhytomyrska-oblast"]],
+  ["Закарпатська", ["zakarpatska-oblast"]],
+  ["Запорізька", ["zaporizka-oblast", "m-zaporizzia-ta-zaporizka-teritorialna-gromada"]],
+  ["Івано-Франківська", ["ivano-frankivska-oblast"]],
+  ["Київська", ["kiivska-oblast", "kyivska-oblast"]],
+  ["Кіровоградська", ["kirovogradska-oblast", "kirovohradska-oblast"]],
+  ["Луганська", ["luganska-oblast", "luhanska-oblast"]],
+  ["Львівська", ["lvivska-oblast"]],
+  ["Миколаївська", ["mikolaivska-oblast", "mykolaivska-oblast"]],
+  ["Одеська", ["odeska", "odeska-oblast"]],
+  ["Полтавська", ["poltavska-oblast"]],
+  ["Рівненська", ["rivenska-oblast", "rivnenska-oblast"]],
+  ["Сумська", ["sumska-oblast"]],
+  ["Тернопільська", ["ternopilska-oblast"]],
+  ["Харківська", ["xarkivska-oblast", "kharkivska-oblast"]],
+  ["Херсонська", ["xersonska-oblast", "khersonska-oblast"]],
+  ["Хмельницька", ["xmelnycka-oblast", "khmelnytska-oblast"]],
+  ["Черкаська", ["cherkaska-oblast"]],
+  ["Чернівецька", ["chernivetska-oblast"]],
+  ["Чернігівська", ["chernigivska-oblast", "chernihivska-oblast"]],
+  ["Київ", ["kiev", "kyiv", "m-kiev", "m-kiiv"]],
+  ["Крим", ["avtonomna-respublika-krym", "crimea", "krym"]],
+  ["Севастополь", ["sevastopol", "m-sevastopol"]]
+]);
 
 const map = L.map("map", {
   zoomControl: false,
@@ -153,6 +186,59 @@ async function fetchJson(url) {
   return response.json();
 }
 
+function applyTryvohaPayload(payload) {
+  if (!payload || !Array.isArray(payload.alerts)) {
+    throw new Error("Tryvoha returned an invalid payload");
+  }
+
+  const slugOwners = new Map();
+  TRYVOHA_REGION_SLUGS.forEach((slugs, regionName) => {
+    slugs.forEach(slug => slugOwners.set(slug, regionName));
+  });
+
+  const nextStatuses = new Map(
+    regions.map(region => [region.name, "clear"])
+  );
+
+  for (const alert of payload.alerts) {
+    const ownerName =
+      slugOwners.get(alert.slug) ||
+      slugOwners.get(alert.oblast_slug);
+    if (!ownerName) continue;
+
+    const level = String(alert.level || "").toLowerCase() === "yellow"
+      ? "yellow"
+      : "red";
+    if (level === "red" || nextStatuses.get(ownerName) !== "red") {
+      nextStatuses.set(ownerName, level);
+    }
+
+    if (ownerName === "Крим" || ownerName === "Севастополь") {
+      nextStatuses.set("Крим", level);
+      nextStatuses.set("Севастополь", level);
+    }
+  }
+
+  regionStatus.clear();
+  nextStatuses.forEach((value, name) => {
+    regionStatus.set(name, value);
+    updateRegionLayer(name);
+  });
+
+  state.hasFetched = true;
+  state.directSource = true;
+  state.lastUpdated = payload.updated_at ? new Date(payload.updated_at) : new Date();
+}
+
+async function refreshTryvoha() {
+  const payload = await fetchJson(TRYVOHA_API);
+  applyTryvohaPayload(payload);
+  const sourceLabel = document.getElementById("sourceLabel");
+  sourceLabel.textContent = "LIVE · ОНОВЛЕННЯ 1 С";
+  sourceLabel.title = `Tryvoha: ${payload.updated_at || "дані отримано прямо з джерела"}. Це стороннє джерело, перевіряйте офіційні сповіщення.`;
+  render();
+}
+
 async function refreshLiveAlerts() {
   if (state.fetching || !regions.length) return;
   state.fetching = true;
@@ -160,6 +246,13 @@ async function refreshLiveAlerts() {
   refreshButton.classList.add("loading");
 
   try {
+    try {
+      await refreshTryvoha();
+      return;
+    } catch (directError) {
+      console.warn("Direct Tryvoha poll unavailable; using snapshot fallback:", directError);
+    }
+
     const snapshot = await fetchJson(`./data/alerts.json?t=${Date.now()}`);
     if (
       snapshot.version !== 1 ||
@@ -289,5 +382,5 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 1000);
-setInterval(refreshLiveAlerts, 30_000);
+setInterval(refreshLiveAlerts, 1000);
 render();
