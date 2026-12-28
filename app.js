@@ -1,14 +1,12 @@
 let regions = [];
 const regionLayers = new Map();
 const regionStatus = new Map();
-let apiRegionOwners = new Map();
 const state = {
   filter: "all",
   hasFetched: false,
   fetching: false,
   lastUpdated: null
 };
-const ALERTS_API = "https://siren.pp.ua/api/v3";
 
 const map = L.map("map", {
   zoomControl: false,
@@ -155,28 +153,6 @@ async function fetchJson(url) {
   return response.json();
 }
 
-function collectRegionOwners(nodes, parentName = null, result = new Map()) {
-  for (const node of nodes) {
-    const ownerName = node.regionType === "State"
-      ? normalizeName(node.regionName || "")
-      : parentName;
-    if (ownerName && node.regionId != null && regions.some(region => region.name === ownerName)) {
-      result.set(String(node.regionId), ownerName);
-    }
-    if (Array.isArray(node.regionChildIds)) {
-      collectRegionOwners(node.regionChildIds, ownerName, result);
-    }
-  }
-  return result;
-}
-
-function alertLevel(alert) {
-  if (alert.type !== "AIR") return null;
-  const levels = Array.isArray(alert.activeAlertLevels) ? alert.activeAlertLevels : [];
-  if (!levels.length) return "red";
-  return levels.some(level => level.alertLevel !== "Yellow") ? "red" : "yellow";
-}
-
 async function refreshLiveAlerts() {
   if (state.fetching || !regions.length) return;
   state.fetching = true;
@@ -184,59 +160,48 @@ async function refreshLiveAlerts() {
   refreshButton.classList.add("loading");
 
   try {
-    if (!apiRegionOwners.size) {
-      const catalog = await fetchJson(`${ALERTS_API}/regions`);
-      if (!Array.isArray(catalog.states)) throw new Error("Alert API returned no region catalog");
-      apiRegionOwners = collectRegionOwners(catalog.states);
-      if (!apiRegionOwners.size) throw new Error("Could not match API regions to map regions");
+    const snapshot = await fetchJson(`./data/alerts.json?t=${Date.now()}`);
+    if (
+      snapshot.version !== 1 ||
+      !snapshot.regions ||
+      typeof snapshot.regions !== "object" ||
+      Array.isArray(snapshot.regions)
+    ) {
+      throw new Error("Alert snapshot has an invalid format");
     }
 
-    const payload = await fetchJson(`${ALERTS_API}/alerts`);
-    if (!Array.isArray(payload)) throw new Error("Alert API returned an invalid snapshot");
-
-    const nextStatuses = new Map(
-      [...new Set(apiRegionOwners.values())].map(name => [name, "clear"])
-    );
-    for (const record of payload) {
-      if (!record || !Array.isArray(record.activeAlerts)) {
-        throw new Error("Alert API returned an unreadable region record");
+    regionStatus.clear();
+    regions.forEach(region => {
+      const value = snapshot.regions[region.name];
+      if (value === "clear" || value === "yellow" || value === "red") {
+        regionStatus.set(region.name, value);
       }
-      const ownerName = apiRegionOwners.get(String(record.regionId));
-      if (!ownerName) continue;
-      for (const alert of record.activeAlerts) {
-        const level = alertLevel(alert);
-        if (!level) continue;
-        if (level === "red" || nextStatuses.get(ownerName) !== "red") {
-          nextStatuses.set(ownerName, level);
-        }
-      }
-    }
+    });
 
-    nextStatuses.forEach((value, name) => regionStatus.set(name, value));
-    nextStatuses.forEach((_, name) => updateRegionLayer(name));
     state.hasFetched = true;
-    state.lastUpdated = new Date();
+    state.lastUpdated = snapshot.generatedAt ? new Date(snapshot.generatedAt) : null;
     const partial = regions.some(region => !isKnown(region.name));
-    document.getElementById("sourceLabel").textContent = partial
-      ? "ДАНІ ЧАСТКОВІ · SIREN.PP.UA"
-      : "LIVE · SIREN.PP.UA";
-    document.getElementById("sourceLabel").title =
-      `Неофіційне дзеркало даних. Остання перевірка: ${state.lastUpdated.toLocaleTimeString("uk-UA")}. Перевіряйте офіційні сповіщення та сирени.`;
+    const sourceLabel = document.getElementById("sourceLabel");
+    sourceLabel.textContent = !state.lastUpdated
+      ? "ОЧІКУЄМО ПЕРШОГО ОНОВЛЕННЯ"
+      : partial
+        ? "ЧАСТИНА РЕГІОНІВ БЕЗ ДАНИХ · ~5 ХВ"
+        : "АВТООНОВЛЕННЯ · ~5 ХВ";
+    sourceLabel.title = state.lastUpdated
+      ? `Останній збережений знімок: ${state.lastUpdated.toLocaleString("uk-UA")}. Джерело — стороннє дзеркало siren.pp.ua.`
+      : "Очікується перший запуск GitHub Actions для отримання даних.";
     render();
   } catch (error) {
-    console.error("Could not update air alert data:", error);
+    console.error("Could not load air alert snapshot:", error);
     document.getElementById("sourceLabel").textContent = state.hasFetched
-      ? "НЕМАЄ ЗВ'ЯЗКУ · СТАН МОЖЕ ЗМІНИТИСЯ"
-      : "НЕМАЄ ЗВ'ЯЗКУ З ДЖЕРЕЛОМ";
+      ? "НЕ ВДАЛОСЯ ОНОВИТИ СТОРІНКУ"
+      : "ОЧІКУЄМО ДАНІ ТРИВОГ";
     document.getElementById("sourceLabel").title =
-      "Не вдалося оновити дані; перевірте офіційні сповіщення";
+      "Не вдалося прочитати файл статусів; перевірте офіційні сповіщення.";
     if (!state.hasFetched) {
       document.getElementById("statusTitle").textContent = "Немає зв'язку з даними";
       document.getElementById("statusSubtitle").textContent = "Перевірте офіційні сповіщення";
     } else {
-      if (Date.now() - state.lastUpdated.getTime() > 90_000) {
-        regionStatus.clear();
-      }
       render();
     }
   } finally {
