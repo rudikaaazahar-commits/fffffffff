@@ -1,17 +1,11 @@
-# Minecraft сервер
+# Brawl Stats
 
-Статичний сайт-візитка і конфігурація Paper-сервера з Geyser та Floodgate для входу гравців з Minecraft Java і Bedrock.
+Адаптивний сайт для пошуку статистики Brawl Stars за тегом гравця.
 
-## Запуск на VPS
+## Підключення бекенду
 
-Потрібен VPS з Docker Compose, щонайменше 4 ГБ RAM і відкритими портами TCP `25565` та UDP `19132`.
+На сайті відкрий **«Налаштувати бекенд Supercell API»** і введи публічну HTTPS-адресу свого бекенду. Фронтенд викликає `GET {BASE_URL}/players/%23{TAG}` і очікує стандартний JSON профілю Brawl Stars API, включно з `name`, `tag`, `trophies`, `highestTrophies`, `expLevel`, `3vs3Victories`, `soloVictories`, `duoVictories`, `club` та `brawlers`.
 
-1. Скопіюй репозиторій на VPS і запусти `docker compose up -d`.
-2. Прийми EULA Mojang, змінивши `EULA: "TRUE"` у `docker-compose.yml` лише якщо згоден з умовами.
-3. Після першого запуску відкрий `minecraft-data/plugins/Geyser-Spigot/config.yml` і вистав `remote.auth-type: floodgate`, потім перезапусти контейнер командою `docker compose restart minecraft`.
-4. Переконайся, що firewall і панель хостингу пропускають Java TCP `25565` та Bedrock UDP `19132`.
-5. Впиши публічну адресу в `SERVER_ADDRESS` у `minecraft.js`, закоміть зміни — тоді вона з'явиться на сайті.
+Бекенд має дозволити CORS-запити з домену GitHub Pages. Supercell API token зберігай лише на бекенді — поле на сайті містить тільки публічний URL і зберігається локально у браузері.
 
-Дані світу зберігаються у `minecraft-data/`. Не відкривай RCON або панель керування назовні без окремого захисту.
-
-GitHub Pages хостить лише сайт; сам ігровий сервер запускається окремо на VPS. Geyser/Floodgate дозволяють Bedrock-гравцям увійти у Paper-світ Java Edition.
+Без налаштованого бекенду сайт не показує вигадані ігрові дані.

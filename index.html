@@ -3,157 +3,113 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0f14" />
-    <meta name="description" content="Minecraft сервер — Java і Bedrock edition." />
-    <title>Minecraft сервер</title>
-    <link rel="stylesheet" href="./minecraft.css" />
+    <meta name="theme-color" content="#111522" />
+    <meta name="description" content="Переглядай статистику Brawl Stars гравця за тегом." />
+    <title>Brawl Stats — статистика гравця</title>
+    <link rel="stylesheet" href="./brawl.css" />
   </head>
   <body>
-    <div class="world-bg" aria-hidden="true">
-      <div class="sky-glow"></div>
-      <div class="island island-left"></div>
-      <div class="island island-right"></div>
-    </div>
+    <div class="page-glow glow-one" aria-hidden="true"></div>
+    <div class="page-glow glow-two" aria-hidden="true"></div>
 
-    <header class="nav">
-      <a class="brand" href="#" aria-label="Minecraft сервер — головна">
-        <span class="brand-cube" aria-hidden="true">
-          <span></span>
-        </span>
-        <span>MINECRAFT СЕРВЕР</span>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Brawl Stats головна">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>BRAWL<span class="brand-muted">STATS</span></span>
       </a>
-      <nav class="nav-links" aria-label="Головна навігація">
-        <a class="active" href="#home">Головна</a>
-        <a href="#features">Про сервер</a>
-        <a href="#rules">Правила</a>
-        <a href="#join">Як зайти</a>
-      </nav>
-      <button class="menu-button" id="menuButton" type="button" aria-label="Відкрити меню" aria-expanded="false">
-        <span></span><span></span>
-      </button>
+      <span class="api-state" id="apiState"><i></i><span>API не налаштовано</span></span>
     </header>
 
     <main>
-      <section class="hero" id="home">
-        <div class="hero-copy">
-          <div class="server-status" id="serverStatus">
-            <i></i>
-            <span id="statusText">Сервер очікує налаштування</span>
-          </div>
-          <p class="eyebrow">SURVIVAL &amp; COMMUNITY</p>
-          <h1>MINECRAFT<br class="mobile-break" /> SERVER</h1>
-          <p class="hero-lead">
-            Один світ для друзів на Java та Bedrock Edition.
-          </p>
-          <div class="edition-tags" aria-label="Підтримувані видання">
-            <span>JAVA EDITION</span>
-            <span>BEDROCK EDITION</span>
-          </div>
-          <div class="hero-actions" id="join">
-            <button class="copy-button" id="copyButton" type="button">
-              <span>
-                <small>IP АДРЕСА</small>
-                <strong id="serverAddress">IP ще не налаштовано</strong>
-              </span>
-              <b id="copyLabel">Скопіювати</b>
-            </button>
-            <a class="discord-button" href="#" id="discordLink" aria-label="Discord сервера">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19.2 5.3A18 18 0 0 0 14.8 4l-.5 1a16 16 0 0 1 4.1 1.2A14 14 0 0 0 12 4.1a14 14 0 0 0-6.4 2.1A16 16 0 0 1 9.7 5l-.5-1a18 18 0 0 0-4.4 1.3C2.1 9.1 1.5 12.8 1.8 16.4A17 17 0 0 0 7 19l1.1-1.5a8 8 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 10.4 0l.4.3a8 8 0 0 1-1.7.8L17 19a17 17 0 0 0 5.2-2.6c.4-4.3-.7-8-3-11.1ZM9 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/>
-              </svg>
-              Discord
-            </a>
-          </div>
-          <p class="connection-note" id="connectionNote">Java: TCP 25565 <span>•</span> Bedrock: UDP 19132</p>
+      <section class="intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span></span> BRAWL STARS PLAYER LOOKUP</p>
+          <h1>ТВОЯ ГРА.<br /><span>ТВОЇ ЦИФРИ.</span></h1>
+          <p class="intro-text">Знайди профіль гравця та подивись на кубки, перемоги й бійців.</p>
         </div>
-
-        <div class="hero-art" aria-label="Minecraft-подібний ландшафт">
-          <div class="pixel-sun"></div>
-          <div class="cloud cloud-one"></div>
-          <div class="cloud cloud-two"></div>
-          <div class="terrain">
-            <div class="mountain mountain-back"></div>
-            <div class="mountain mountain-front"></div>
-            <div class="house">
-              <div class="house-roof"></div>
-              <div class="house-face">
-                <span class="window"></span>
-                <span class="door"></span>
-              </div>
+        <div class="search-panel">
+          <form id="playerForm">
+            <label for="playerTag">ТЕГ ГРАВЦЯ</label>
+            <div class="search-row">
+              <span class="hash">#</span>
+              <input id="playerTag" name="tag" type="text" placeholder="Введи тег, наприклад 2PP" autocomplete="off" maxlength="20" required />
+              <button type="submit" id="searchButton"><span>Знайти</span><b>→</b></button>
             </div>
-            <div class="tree tree-left"><i></i><b></b></div>
-            <div class="tree tree-right"><i></i><b></b></div>
+            <p class="form-hint">Тег можна знайти у профілі гравця в грі.</p>
+          </form>
+          <details class="api-settings">
+            <summary>Налаштувати бекенд Supercell API</summary>
+            <form id="apiForm">
+              <label for="apiBase">HTTPS адреса твого бекенду</label>
+              <div class="api-row">
+                <input id="apiBase" type="url" inputmode="url" placeholder="https://api.example.com" autocomplete="url" />
+                <button type="submit">Зберегти</button>
+              </div>
+              <small>Запит надсилається на <code>/players/{TAG}</code>. Вводь лише адресу свого бекенду, не API-ключ.</small>
+            </form>
+          </details>
+        </div>
+      </section>
+
+      <section class="notice" id="notice" role="status" aria-live="polite">
+        <span class="notice-icon">i</span>
+        <p>Підключи HTTPS-адресу бекенду у налаштуваннях, потім введи тег гравця. Приватний ключ Supercell залишається лише на бекенді.</p>
+      </section>
+
+      <section class="player-panel" id="playerPanel" hidden aria-live="polite">
+        <div class="player-head">
+          <div class="player-identity">
+            <div class="avatar" id="playerAvatar">B</div>
+            <div>
+              <p class="eyebrow">ПРОФІЛЬ ГРАВЦЯ</p>
+              <h2 id="playerName">—</h2>
+              <span id="playerTagLabel">#—</span>
+            </div>
+          </div>
+          <div class="club" id="playerClub" hidden>
+            <small>КЛУБ</small>
+            <strong></strong>
           </div>
         </div>
-      </section>
 
-      <section class="stats" aria-label="Інформація про сервер">
-        <article>
-          <span class="stat-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4zM7 10h3v4H7zm7 0h3v4h-3z"/></svg>
-          </span>
-          <div><strong id="onlineCount">—</strong><small>Гравців онлайн</small></div>
-        </article>
-        <article>
-          <span class="stat-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 4 3.5 1.8L12 10.5 8.5 8.8 12 7Zm-5 4 3.5 1.8v4L7 15.2v-4.1Zm7 5.8v-4l3.5-1.8v4.1L14 16.8Z"/></svg>
-          </span>
-          <div><strong>Java + Bedrock</strong><small>Підтримувані видання</small></div>
-        </article>
-        <article>
-          <span class="stat-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm1-13h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>
-          </span>
-          <div><strong>24/7</strong><small>Час роботи</small></div>
-        </article>
-      </section>
-
-      <section class="features" id="features">
-        <div class="section-heading">
-          <p>ЩО НА СЕРВЕРІ</p>
-          <h2>Гра для тих, хто любить будувати</h2>
-        </div>
-        <div class="feature-grid">
-          <article>
-            <span>01</span>
-            <h3>Survival</h3>
-            <p>Класичне виживання з дружньою спільнотою та справедливими правилами.</p>
+        <div class="stats-grid">
+          <article class="stat-card trophies">
+            <span class="stat-symbol">🏆</span>
+            <div><small>КУБКИ</small><strong id="playerTrophies">—</strong><span>найкраще <b id="playerBest">—</b></span></div>
           </article>
-          <article>
-            <span>02</span>
-            <h3>Без вайпа</h3>
-            <p>Твої будівлі та прогрес зберігаються на сервері для довготривалої гри.</p>
+          <article class="stat-card">
+            <span class="stat-symbol">✦</span>
+            <div><small>РІВЕНЬ ДОСВІДУ</small><strong id="playerLevel">—</strong><span><b id="playerXp">—</b> XP</span></div>
           </article>
-          <article>
-            <span>03</span>
-            <h3>Події</h3>
-            <p>Конкурси, івенти та спільні проєкти для активних гравців.</p>
+          <article class="stat-card">
+            <span class="stat-symbol">⚔</span>
+            <div><small>ПЕРЕМОГИ 3 НА 3</small><strong id="player3v3">—</strong><span>бойових перемог</span></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-symbol">◈</span>
+            <div><small>ОДИНОЧНІ / ПАРНІ</small><strong id="playerSolo">—</strong><span><b id="playerDuo">—</b> парних перемог</span></div>
           </article>
         </div>
+
+        <div class="brawlers-heading">
+          <div><p class="eyebrow">КОЛЕКЦІЯ</p><h2>Бійці</h2></div>
+          <span id="brawlerCount">0 бійців</span>
+        </div>
+        <div class="brawler-grid" id="brawlerGrid"></div>
       </section>
 
-      <section class="rules" id="rules">
-        <div>
-          <p class="eyebrow">ПРАВИЛА СПІЛЬНОТИ</p>
-          <h2>Граємо чесно та поважаємо інших.</h2>
-        </div>
-        <ol>
-          <li><span>1</span> Не використовувати читів або сторонні модифікації з перевагою.</li>
-          <li><span>2</span> Не псувати чи красти чужі будівлі та предмети.</li>
-          <li><span>3</span> Спілкуватися ввічливо та поважати інших гравців.</li>
-        </ol>
+      <section class="empty-state" id="emptyState">
+        <div class="empty-emblem">BS</div>
+        <h2>Профіль ще не знайдений</h2>
+        <p>Введи тег гравця вище, щоб побачити актуальну статистику з Supercell API.</p>
       </section>
     </main>
 
     <footer>
-      <a class="brand" href="#home">
-        <span class="brand-cube" aria-hidden="true"><span></span></span>
-        <span>MINECRAFT СЕРВЕР</span>
-      </a>
-      <p>Неофіційний фан-сайт Minecraft-сервера.</p>
+      <span>BRAWL STATS</span>
+      <p>Фан-проєкт, не пов’язаний із Supercell. Brawl Stars є власністю Supercell.</p>
     </footer>
 
-    <div class="toast" id="toast" role="status" aria-live="polite">IP скопійовано</div>
-    <script src="./minecraft.js"></script>
+    <script src="./brawl.js"></script>
   </body>
 </html>
