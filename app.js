@@ -1,4 +1,9 @@
-const demoAlertNames = ["Донецька", "Харківська", "Херсонська"];
+const demoAlertNames = ["Донецька", "Харківська", "Херсонська", "Запорізька", "Луганська"];
+const yellowRegions = new Set([
+  "Вінницька", "Житомирська", "Київська", "Кіровоградська",
+  "Черкаська", "Чернігівська", "Чернівецька", "Київ",
+  "Полтавська", "Сумська", "Хмельницька", "Тернопільська"
+]);
 let regions = [];
 const regionLayers = new Map();
 const state = { activeNames: new Set(demoAlertNames), filter: "all" };
@@ -25,8 +30,10 @@ function isAlert(name) {
 
 function regionStyle(name) {
   return isAlert(name)
-    ? { color: "#ff6b82", weight: 1.5, fillColor: "#ff304f", fillOpacity: 0.42 }
-    : { color: "#71808a", weight: 1, fillColor: "#43d19e", fillOpacity: 0.12 };
+    ? { color: "#b34a4d", weight: 1.2, fillColor: "#b93438", fillOpacity: 0.88 }
+    : yellowRegions.has(name)
+      ? { color: "#c7a52b", weight: 1.1, fillColor: "#e5b900", fillOpacity: 0.86 }
+      : { color: "#66727c", weight: 1, fillColor: "#344658", fillOpacity: 0.74 };
 }
 
 function render() {
@@ -104,6 +111,14 @@ fetch("./data/ua.geojson")
       onEachFeature: (feature, layer) => {
         const name = normalizeName(feature.properties.name);
         regionLayers.set(name, layer);
+        if (window.innerWidth <= 760 && !["Київ", "Севастополь", "Автономна Республіка Крим"].includes(name)) {
+          layer.bindTooltip(name, {
+            permanent: true,
+            direction: "center",
+            className: "region-label",
+            opacity: 1
+          });
+        }
         layer.bindPopup(
           `<strong>${name}</strong><span>${isAlert(name) ? "Повітряна тривога" : "Без повітряної тривоги"}</span>`
         );
@@ -113,7 +128,14 @@ fetch("./data/ua.geojson")
       }
     }).addTo(map);
 
-    map.fitBounds(geojson.getBounds(), { padding: [18, 18] });
+    if (window.innerWidth <= 760) {
+      map.fitBounds(geojson.getBounds(), {
+        paddingTopLeft: [20, 150],
+        paddingBottomRight: [20, 120]
+      });
+    } else {
+      map.fitBounds(geojson.getBounds(), { padding: [18, 18] });
+    }
     render();
   })
   .catch(error => {
