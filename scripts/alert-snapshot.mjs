@@ -58,6 +58,10 @@ export function createSnapshot({ regionNames, states, alerts, generatedAt }) {
     }
   }
 
+  if (!Object.hasOwn(statuses, "Севастополь") && Object.hasOwn(statuses, "Крим")) {
+    statuses.Севастополь = statuses.Крим;
+  }
+
   return {
     version: 1,
     generatedAt,

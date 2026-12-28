@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createSnapshot, normalizeName } from "./alert-snapshot.mjs";
 
-const regionNames = new Set(["Крим", "Харківська", "Київ"]);
+const regionNames = new Set(["Крим", "Севастополь", "Харківська", "Київ"]);
 const states = [
   {
     regionType: "State",
@@ -57,6 +57,7 @@ test("applies district alerts to the correct oblast and keeps the strongest leve
   assert.deepEqual(snapshot.regions, {
     "Київ": "clear",
     "Крим": "yellow",
+    "Севастополь": "yellow",
     "Харківська": "red"
   });
 });
@@ -72,6 +73,7 @@ test("treats a successful empty alert feed as all clear for mapped regions", () 
   assert.deepEqual(snapshot.regions, {
     "Київ": "clear",
     "Крим": "clear",
+    "Севастополь": "clear",
     "Харківська": "clear"
   });
 });
