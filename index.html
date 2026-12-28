@@ -8,8 +8,8 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title>Україна — Карта тривог</title>
-    <link rel="stylesheet" href="./vendor/leaflet.css?v=1c44840" />
-    <link rel="stylesheet" href="./styles.css?v=1c44840" />
+    <link rel="stylesheet" href="./vendor/leaflet.css?v=live-alerts-1" />
+    <link rel="stylesheet" href="./styles.css?v=live-alerts-1" />
   </head>
   <body>
     <main class="shell">
@@ -57,7 +57,7 @@
         <div class="region-list" id="regionList"></div>
 
         <footer class="panel-footer">
-          <span><i class="live-dot"></i><b id="sourceLabel">ДЕМОНСТРАЦІЙНИЙ РЕЖИМ</b></span>
+          <span><i class="live-dot"></i><b id="sourceLabel" title="Неофіційне дзеркало даних. Перевіряйте офіційні сповіщення та сирени.">ПІДКЛЮЧЕННЯ ДО LIVE-ДАНИХ</b></span>
           <button id="refreshButton" type="button" title="Оновити дані" aria-label="Оновити дані">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/></svg>
           </button>
@@ -66,7 +66,6 @@
 
       <section class="map-wrap" aria-label="Мапа України">
         <div id="map"></div>
-        <div class="range-control">300 km</div>
         <div class="map-topbar">
           <div class="clock">
             <span id="clockTime">--:--:--</span>
@@ -91,8 +90,9 @@
           </button>
         </div>
         <div class="map-legend">
-          <span><i class="legend-dot alert"></i>Повітряна тривога</span>
-          <span><i class="legend-dot safe"></i>Без тривоги</span>
+          <span><i class="legend-dot alert"></i>Тривога</span>
+          <span><i class="legend-dot warning"></i>Увага</span>
+          <span><i class="legend-dot safe"></i>Немає тривоги</span>
         </div>
         <nav class="mobile-nav" aria-label="Основна навігація">
           <button type="button" data-tab="alerts">
@@ -115,7 +115,7 @@
       </section>
     </main>
 
-    <script src="./vendor/leaflet.js?v=1c44840"></script>
-    <script src="./app.js?v=1c44840"></script>
+    <script src="./vendor/leaflet.js?v=live-alerts-1"></script>
+    <script src="./app.js?v=live-alerts-1"></script>
   </body>
 </html>
