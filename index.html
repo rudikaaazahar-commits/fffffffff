@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090d12" />
+    <title>Україна — Карта тривог</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="panel">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+          </div>
+          <div>
+            <h1>КАРТА ТРИВОГ</h1>
+            <p>УКРАЇНА</p>
+          </div>
+        </header>
+
+        <section class="status-hero">
+          <div class="status-ring" id="statusRing">
+            <div>
+              <strong id="activeCount">—</strong>
+              <span>областей</span>
+            </div>
+          </div>
+          <div class="status-copy">
+            <span class="status-kicker">ПОТОЧНИЙ СТАТУС</span>
+            <h2 id="statusTitle">Перевіряємо дані</h2>
+            <p id="statusSubtitle">Оновлення карти…</p>
+          </div>
+        </section>
+
+        <nav class="filters" aria-label="Фільтр тривог">
+          <button class="filter active" type="button" data-filter="all">
+            Усі <span id="allCount">24</span>
+          </button>
+          <button class="filter" type="button" data-filter="alert">
+            Тривога <span id="alertCount">0</span>
+          </button>
+          <button class="filter" type="button" data-filter="safe">
+            Без тривоги <span id="safeCount">24</span>
+          </button>
+        </nav>
+
+        <div class="region-list-head">
+          <span>Регіон</span>
+          <span>Статус</span>
+        </div>
+        <div class="region-list" id="regionList"></div>
+
+        <footer class="panel-footer">
+          <span><i class="live-dot"></i><b id="sourceLabel">ДЕМОНСТРАЦІЙНИЙ РЕЖИМ</b></span>
+          <button id="refreshButton" type="button" title="Оновити дані" aria-label="Оновити дані">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/></svg>
+          </button>
+        </footer>
+      </aside>
+
+      <section class="map-wrap" aria-label="Мапа України">
+        <div id="map"></div>
+        <div class="map-topbar">
+          <div class="clock">
+            <span id="clockTime">--:--:--</span>
+            <small id="clockDate">-- -- ----</small>
+          </div>
+          <button class="locate-button" id="locateButton" type="button" aria-label="Показати моє місцезнаходження">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="5"/></svg>
+          </button>
+        </div>
+        <div class="map-legend">
+          <span><i class="legend-dot alert"></i>Повітряна тривога</span>
+          <span><i class="legend-dot safe"></i>Без тривоги</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
