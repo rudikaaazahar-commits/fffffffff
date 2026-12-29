@@ -1,0 +1,144 @@
+import { createServer } from "node:http";
+import { validateTelegramInitData } from "./api/auth.mjs";
+
+const port = Number(process.env.PORT) || 3000;
+const botToken = process.env.TELEGRAM_BOT_TOKEN;
+const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+const webAppUrl = process.env.WEB_APP_URL || "https://rudikaaazahar-commits.github.io/fffffffff/";
+const allowedOrigin = new URL(webAppUrl).origin;
+const maxBodyBytes = 64 * 1024;
+
+function sendJson(response, status, body) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  response.end(JSON.stringify(body));
+}
+
+async function readJson(request) {
+  let raw = "";
+  for await (const chunk of request) {
+    raw += chunk;
+    if (Buffer.byteLength(raw) > maxBodyBytes) {
+      throw Object.assign(new Error("Request body too large"), { status: 413 });
+    }
+  }
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    throw Object.assign(new Error("Invalid JSON"), { status: 400 });
+  }
+}
+
+async function sendTelegramMessage(chatId, text, replyMarkup) {
+  const result = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+    })
+  });
+  if (!result.ok) {
+    throw new Error(`Telegram sendMessage failed with HTTP ${result.status}`);
+  }
+}
+
+async function registerWebhook() {
+  const serviceUrl = process.env.RENDER_EXTERNAL_URL;
+  if (!botToken || !webhookSecret || !serviceUrl) {
+    console.error("Webhook not registered: configure TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, and Render URL.");
+    return;
+  }
+
+  const result = await fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      url: `${serviceUrl}/api/telegram`,
+      secret_token: webhookSecret
+    })
+  });
+  const data = await result.json();
+  if (!result.ok || !data.ok) {
+    console.error("Telegram webhook registration failed:", data.description || result.status);
+    return;
+  }
+  console.info("Telegram webhook registered.");
+}
+
+const server = createServer(async (request, response) => {
+  const origin = request.headers.origin;
+  if (origin === allowedOrigin) {
+    response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+    response.setHeader("Vary", "Origin");
+    response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Telegram-Bot-Api-Secret-Token");
+  }
+
+  if (request.method === "OPTIONS") {
+    response.writeHead(origin === allowedOrigin ? 204 : 403);
+    response.end();
+    return;
+  }
+
+  if (request.method === "GET" && request.url === "/api/health") {
+    sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (request.method !== "POST" || !["/api/auth", "/api/telegram"].includes(request.url)) {
+    sendJson(response, 404, { error: "Not found" });
+    return;
+  }
+
+  if (!botToken) {
+    sendJson(response, 503, { error: "Bot token is not configured" });
+    return;
+  }
+
+  try {
+    const body = await readJson(request);
+
+    if (request.url === "/api/auth") {
+      const user = validateTelegramInitData(body.initData, botToken);
+      if (!user) {
+        sendJson(response, 401, { error: "Invalid Telegram authorization" });
+        return;
+      }
+
+      sendJson(response, 200, {
+        authorized: true,
+        user: {
+          id: user.id,
+          firstName: user.first_name,
+          lastName: user.last_name,
+          username: user.username
+        }
+      });
+      return;
+    }
+
+    if (!webhookSecret || request.headers["x-telegram-bot-api-secret-token"] !== webhookSecret) {
+      sendJson(response, 401, { error: "Invalid webhook secret" });
+      return;
+    }
+
+    const message = body.message;
+    const text = message?.text?.trim();
+    if (message && (!text || text.startsWith("/start") || text.startsWith("/app"))) {
+      await sendTelegramMessage(message.chat.id, "Відкрий статистику Brawl Stars у Telegram.", {
+        inline_keyboard: [[{ text: "Відкрити Brawl Stats", web_app: { url: webAppUrl } }]]
+      });
+    }
+
+    sendJson(response, 200, { ok: true });
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    sendJson(response, error.status || 502, { error: error.status ? error.message : "Request failed" });
+  }
+});
+
+server.listen(port, "0.0.0.0", () => {
+  console.info(`Telegram API listening on port ${port}.`);
+  registerWebhook().catch(error => console.error("Telegram webhook registration failed:", error.message));
+});

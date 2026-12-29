@@ -89,6 +89,20 @@ button { cursor: pointer; }
 .api-state.ready { color: #a4e7b5; }
 .api-state.ready i { background: #6bea96; box-shadow: 0 0 10px #6bea96; }
 
+.telegram-session {
+  max-width: 220px;
+  overflow: hidden;
+  color: #aeb6c9;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.telegram-mini-app .topbar {
+  padding-top: env(safe-area-inset-top);
+}
+
 main {
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;

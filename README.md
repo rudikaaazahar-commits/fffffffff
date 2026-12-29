@@ -9,3 +9,14 @@
 Бекенд має дозволити CORS-запити з домену GitHub Pages. Supercell API token зберігай лише на бекенді — поле на сайті містить тільки публічний URL і зберігається локально у браузері.
 
 Без налаштованого бекенду сайт не показує вигадані ігрові дані.
+
+## Telegram Mini App і Render API
+
+GitHub Pages розміщує лише статичний сайт. API та bot token працюють на окремому сервері Render:
+
+1. Створи у Render **Web Service** з цього репозиторію та вибери Blueprint `render.yaml`.
+2. У Render → **Environment** додай `TELEGRAM_BOT_TOKEN` (лише новий токен після `/revoke` у BotFather). Додай випадкове значення для `TELEGRAM_WEBHOOK_SECRET`. Обидва мають бути Render secrets, не GitHub Pages змінними.
+3. Після розгортання скопіюй адресу сервісу (наприклад, `https://brawl-stats-api.onrender.com`) у `telegram-config.js` як `BRAWL_TELEGRAM_API_URL`, закоміть і опублікуй цю зміну на GitHub Pages. Це публічна адреса API, не секрет.
+4. У BotFather налаштуй Menu Button або Mini App URL: `https://rudikaaazahar-commits.github.io/fffffffff/`.
+
+Render автоматично реєструє webhook при запуску. `/api/auth` перевіряє підпис і строк дії Telegram `initData` на сервері; bot token ніколи не надсилається браузеру. Supercell API, якщо потрібен пошук гравців, лишається окремим бекендом, вказаним у налаштуваннях сторінки.

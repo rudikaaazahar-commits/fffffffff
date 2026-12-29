@@ -1,0 +1,1 @@
+window.BRAWL_TELEGRAM_API_URL = "";

@@ -8,6 +8,61 @@ const apiState = document.getElementById("apiState");
 const notice = document.getElementById("notice");
 const playerPanel = document.getElementById("playerPanel");
 const emptyState = document.getElementById("emptyState");
+const telegram = window.Telegram?.WebApp;
+const telegramApiBase = (window.BRAWL_TELEGRAM_API_URL || "").replace(/\/+$/, "");
+
+if (telegram) {
+  telegram.ready();
+  telegram.expand();
+  document.documentElement.classList.add("telegram-mini-app");
+  const telegramUser = telegram.initDataUnsafe?.user;
+  if (telegramUser) {
+    const telegramName = [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(" ");
+    showTelegramSession(telegramName || telegramUser.username || "Користувач Telegram");
+    validateTelegramSession();
+  }
+
+  telegram.MainButton.setText("Пошук гравця");
+  telegram.MainButton.onClick(() => playerForm.requestSubmit());
+  telegram.MainButton.hide();
+}
+
+async function validateTelegramSession() {
+  if (!telegramApiBase) {
+    console.warn("Telegram API URL is not set in telegram-config.js.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${telegramApiBase}/api/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: telegram.initData })
+    });
+    if (!response.ok) {
+      showNotice("Не вдалося підтвердити вхід Telegram. Перевір адресу API та налаштування сервера.", true);
+      return;
+    }
+    document.documentElement.classList.add("telegram-authorized");
+  } catch (error) {
+    console.error("Telegram authorization request failed:", error);
+    showNotice("Не вдалося зв’язатися з API Telegram. Перевір адресу сервера.", true);
+  }
+}
+
+function showTelegramSession(name) {
+  const existing = document.querySelector(".telegram-session");
+  if (existing) {
+    existing.textContent = `Telegram: ${name}`;
+    existing.hidden = false;
+    return;
+  }
+
+  const badge = document.createElement("span");
+  badge.className = "telegram-session";
+  badge.textContent = `Telegram: ${name}`;
+  document.querySelector(".topbar")?.append(badge);
+}
 
 let apiBase = localStorage.getItem(API_BASE_STORAGE_KEY) || "";
 apiBaseInput.value = apiBase;

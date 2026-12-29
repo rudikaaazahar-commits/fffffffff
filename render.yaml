@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: brawl-stats-telegram-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: WEB_APP_URL
+        value: https://rudikaaazahar-commits.github.io/fffffffff/
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
