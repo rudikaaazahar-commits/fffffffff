@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { validateTelegramInitData } from "./api/auth.mjs";
+import { isMinecraftAdmin, isMinecraftCommand, parseMinecraftCommand, runMinecraftAction } from "./api/minecraft-admin.mjs";
 import { searchUkrainianMusic } from "./api/music-search.mjs";
 import { deriveWebhookSecret } from "./api/telegram-secret.mjs";
 
@@ -63,13 +64,69 @@ async function sendTelegramAudio(chatId, track) {
   }
 }
 
+async function handleMinecraftCommand(message) {
+  const text = message.text.trim();
+  const userId = message.from?.id;
+
+  if (/^\/myid(?:@[A-Za-z0-9_]+)?$/i.test(text)) {
+    await sendTelegramMessage(message.chat.id, `Твій Telegram ID: ${userId ?? "невідомий"}`);
+    return true;
+  }
+
+  if (!isMinecraftCommand(text)) return false;
+  if (message.chat.type !== "private") {
+    await sendTelegramMessage(message.chat.id, "Команди керування сервером доступні лише в особистому чаті з ботом.");
+    return true;
+  }
+  if (!isMinecraftAdmin(userId, process.env.TELEGRAM_ADMIN_ID)) {
+    await sendTelegramMessage(message.chat.id, "Ці команди доступні лише адміністратору сервера.");
+    return true;
+  }
+
+  const action = parseMinecraftCommand(text);
+  if (action === "help" || !action) {
+    await sendTelegramMessage(
+      message.chat.id,
+      "Команди сервера:\n/server create — створити й запустити\n/server start — запустити\n/server stop — зупинити\n/server status — перевірити статус"
+    );
+    return true;
+  }
+
+  const actionLabels = {
+    create: "створюю та запускаю",
+    start: "запускаю",
+    stop: "зупиняю",
+    status: "перевіряю статус"
+  };
+  await sendTelegramMessage(message.chat.id, `Зараз ${actionLabels[action]} Minecraft-сервер…`);
+
+  try {
+    const output = await runMinecraftAction(action);
+    if (action === "status") {
+      await sendTelegramMessage(message.chat.id, output ? "🟢 Сервер працює." : "⚪ Сервер зараз зупинений.");
+    } else {
+      await sendTelegramMessage(message.chat.id, `Готово: сервер ${action === "stop" ? "зупинено" : "запущено"}.`);
+    }
+  } catch (error) {
+    console.error("Minecraft server command failed:", error.message);
+    await sendTelegramMessage(
+      message.chat.id,
+      "Не вдалося керувати сервером. Перевір SSH-налаштування Render і Docker Compose на VPS."
+    );
+  }
+  return true;
+}
+
 async function handleMusicMessage(message) {
   const query = message.text.trim();
 
   if (query.startsWith("/start") || query.startsWith("/help")) {
+    const adminHelp = isMinecraftAdmin(message.from?.id, process.env.TELEGRAM_ADMIN_ID)
+      ? "\n\nMinecraft-команди: /server help"
+      : "";
     await sendTelegramMessage(
       message.chat.id,
-      "Привіт! Надішли назву пісні або виконавця — пошукаю музику в українському каталозі. Наприклад: Океан Ельзи або Обійми."
+      `Привіт! Надішли назву пісні або виконавця — пошукаю музику в українському каталозі. Наприклад: Океан Ельзи або Обійми.${adminHelp}`
     );
     return;
   }
@@ -203,7 +260,8 @@ const server = createServer(async (request, response) => {
 
     const message = body.message;
     if (message?.text && typeof message.text === "string") {
-      await handleMusicMessage(message);
+      const handled = await handleMinecraftCommand(message);
+      if (!handled) await handleMusicMessage(message);
     } else if (message) {
       await sendTelegramMessage(message.chat.id, "Надішли назву пісні або ім'я виконавця текстом — пошукаю музику.");
     }

@@ -11,3 +11,13 @@ services:
         value: https://rudikaaazahar-commits.github.io/fffffffff/
       - key: TELEGRAM_BOT_TOKEN
         sync: false
+      - key: TELEGRAM_ADMIN_ID
+        sync: false
+      - key: MINECRAFT_SSH_HOST
+        sync: false
+      - key: MINECRAFT_SSH_USER
+        sync: false
+      - key: MINECRAFT_SSH_PRIVATE_KEY
+        sync: false
+      - key: MINECRAFT_SSH_KNOWN_HOSTS
+        sync: false
