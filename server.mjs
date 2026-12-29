@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { validateTelegramInitData } from "./api/auth.mjs";
+import { searchUkrainianMusic } from "./api/music-search.mjs";
 import { deriveWebhookSecret } from "./api/telegram-secret.mjs";
 
 const port = Number(process.env.PORT) || 3000;
@@ -41,6 +42,49 @@ async function sendTelegramMessage(chatId, text, replyMarkup) {
   });
   if (!result.ok) {
     throw new Error(`Telegram sendMessage failed with HTTP ${result.status}`);
+  }
+}
+
+async function handleMusicMessage(message) {
+  const query = message.text.trim();
+
+  if (query.startsWith("/start") || query.startsWith("/help")) {
+    await sendTelegramMessage(
+      message.chat.id,
+      "Привіт! Надішли назву пісні або виконавця — пошукаю музику в українському каталозі. Наприклад: Океан Ельзи або Обійми."
+    );
+    return;
+  }
+
+  if (query.startsWith("/")) {
+    await sendTelegramMessage(message.chat.id, "Надішли назву пісні або ім'я виконавця звичайним повідомленням.");
+    return;
+  }
+
+  if (query.length > 100) {
+    await sendTelegramMessage(message.chat.id, "Запит задовгий. Скороти його до 100 символів.");
+    return;
+  }
+
+  try {
+    const tracks = await searchUkrainianMusic(query);
+    if (tracks.length === 0) {
+      await sendTelegramMessage(message.chat.id, `Не знайшов треків за запитом «${query}». Спробуй іншу назву або виконавця.`);
+      return;
+    }
+
+    const rows = tracks.map((track, index) => [{
+      text: `${index + 1}. ${track.artist} — ${track.title}`.slice(0, 64),
+      url: track.url
+    }]);
+    await sendTelegramMessage(
+      message.chat.id,
+      `Знайшов у каталозі України за запитом «${query}». Натисни трек, щоб відкрити його:`,
+      { inline_keyboard: rows }
+    );
+  } catch (error) {
+    console.error("Music search failed:", error.message);
+    await sendTelegramMessage(message.chat.id, "Пошук музики тимчасово недоступний. Спробуй ще раз трохи пізніше.");
   }
 }
 
@@ -125,11 +169,10 @@ const server = createServer(async (request, response) => {
     }
 
     const message = body.message;
-    const text = message?.text?.trim();
-    if (message && (!text || text.startsWith("/start") || text.startsWith("/app"))) {
-      await sendTelegramMessage(message.chat.id, "Відкрий статистику Brawl Stars у Telegram.", {
-        inline_keyboard: [[{ text: "Відкрити Brawl Stats", web_app: { url: webAppUrl } }]]
-      });
+    if (message?.text && typeof message.text === "string") {
+      await handleMusicMessage(message);
+    } else if (message) {
+      await sendTelegramMessage(message.chat.id, "Надішли назву пісні або ім'я виконавця текстом — пошукаю музику.");
     }
 
     sendJson(response, 200, { ok: true });
