@@ -40,8 +40,26 @@ async function sendTelegramMessage(chatId, text, replyMarkup) {
       ...(replyMarkup ? { reply_markup: replyMarkup } : {})
     })
   });
-  if (!result.ok) {
-    throw new Error(`Telegram sendMessage failed with HTTP ${result.status}`);
+  const data = await result.json();
+  if (!result.ok || !data.ok) {
+    throw new Error(`Telegram sendMessage failed: ${data.description || result.status}`);
+  }
+}
+
+async function sendTelegramAudio(chatId, track) {
+  const result = await fetch(`https://api.telegram.org/bot${botToken}/sendAudio`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      audio: track.previewUrl,
+      title: track.title.slice(0, 64),
+      performer: track.artist.slice(0, 64)
+    })
+  });
+  const data = await result.json();
+  if (!result.ok || !data.ok) {
+    throw new Error(`Telegram sendAudio failed: ${data.description || result.status}`);
   }
 }
 
@@ -81,9 +99,22 @@ async function handleMusicMessage(message) {
     ]);
     await sendTelegramMessage(
       message.chat.id,
-      `Знайшов у каталозі України за запитом «${query}»:\n${trackList}\n\nОбери сервіс, щоб слухати повну версію (доступність залежить від сервісу):`,
+      `Знайшов у каталозі України за запитом «${query}»:\n${trackList}\n\nНижче надішлю короткі прев’ю, якщо вони доступні. Кнопки відкривають повні треки в музичних сервісах:`,
       { inline_keyboard: rows }
     );
+
+    for (const track of tracks) {
+      if (!track.previewUrl) continue;
+      try {
+        await sendTelegramAudio(message.chat.id, track);
+      } catch (error) {
+        console.error("Music preview delivery failed:", error.message);
+        await sendTelegramMessage(
+          message.chat.id,
+          `Не вдалося надіслати прев’ю «${track.title}». Скористайся кнопкою музичного сервісу.`
+        );
+      }
+    }
   } catch (error) {
     console.error("Music search failed:", error.message);
     await sendTelegramMessage(message.chat.id, "Пошук музики тимчасово недоступний. Спробуй ще раз трохи пізніше.");

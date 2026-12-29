@@ -27,7 +27,7 @@ export async function searchUkrainianMusic(query, fetchImpl = fetch) {
       typeof track.trackName === "string" &&
       typeof track.artistName === "string" &&
       typeof track.trackViewUrl === "string" &&
-      isHttpsUrl(track.trackViewUrl)
+      isAppleHttpsUrl(track.trackViewUrl)
     )
     .slice(0, 5)
     .map(track => {
@@ -38,15 +38,21 @@ export async function searchUkrainianMusic(query, fetchImpl = fetch) {
         artist: track.artistName,
         appleMusicUrl: track.trackViewUrl,
         youtubeMusicUrl: `https://music.youtube.com/search?q=${encodedQuery}`,
-        spotifyUrl: `https://open.spotify.com/search/${encodedQuery}`
+        spotifyUrl: `https://open.spotify.com/search/${encodedQuery}`,
+        previewUrl: isAppleAudioUrl(track.previewUrl) ? track.previewUrl : null
       };
     });
 }
 
-function isHttpsUrl(value) {
+function isAppleHttpsUrl(value) {
   try {
-    return new URL(value).protocol === "https:";
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === "apple.com" || url.hostname.endsWith(".apple.com"));
   } catch {
     return false;
   }
+}
+
+function isAppleAudioUrl(value) {
+  return typeof value === "string" && isAppleHttpsUrl(value);
 }
