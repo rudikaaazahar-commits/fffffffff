@@ -30,11 +30,17 @@ export async function searchUkrainianMusic(query, fetchImpl = fetch) {
       isHttpsUrl(track.trackViewUrl)
     )
     .slice(0, 5)
-    .map(track => ({
-      title: track.trackName,
-      artist: track.artistName,
-      url: track.trackViewUrl
-    }));
+    .map(track => {
+      const query = `${track.artistName} ${track.trackName}`;
+      const encodedQuery = encodeURIComponent(query);
+      return {
+        title: track.trackName,
+        artist: track.artistName,
+        appleMusicUrl: track.trackViewUrl,
+        youtubeMusicUrl: `https://music.youtube.com/search?q=${encodedQuery}`,
+        spotifyUrl: `https://open.spotify.com/search/${encodedQuery}`
+      };
+    });
 }
 
 function isHttpsUrl(value) {

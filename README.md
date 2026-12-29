@@ -20,3 +20,5 @@ GitHub Pages розміщує лише статичний сайт. API та bot
 4. У BotFather налаштуй Menu Button або Mini App URL: `https://rudikaaazahar-commits.github.io/fffffffff/`.
 
 Render автоматично реєструє webhook при запуску. `/api/auth` перевіряє підпис і строк дії Telegram `initData` на сервері; bot token ніколи не надсилається браузеру. Supercell API, якщо потрібен пошук гравців, лишається окремим бекендом, вказаним у налаштуваннях сторінки.
+
+Бот шукає музику в українському каталозі й надсилає посилання на Apple Music, YouTube Music і Spotify для повного прослуховування, якщо трек доступний у сервісі.

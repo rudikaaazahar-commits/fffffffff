@@ -73,13 +73,15 @@ async function handleMusicMessage(message) {
       return;
     }
 
-    const rows = tracks.map((track, index) => [{
-      text: `${index + 1}. ${track.artist} — ${track.title}`.slice(0, 64),
-      url: track.url
-    }]);
+    const trackList = tracks.map((track, index) => `${index + 1}. ${track.artist} — ${track.title}`).join("\n");
+    const rows = tracks.map((track, index) => [
+      { text: `${index + 1} · Apple Music`, url: track.appleMusicUrl },
+      { text: `${index + 1} · YouTube Music`, url: track.youtubeMusicUrl },
+      { text: `${index + 1} · Spotify`, url: track.spotifyUrl }
+    ]);
     await sendTelegramMessage(
       message.chat.id,
-      `Знайшов у каталозі України за запитом «${query}». Натисни трек, щоб відкрити його:`,
+      `Знайшов у каталозі України за запитом «${query}»:\n${trackList}\n\nОбери сервіс, щоб слухати повну версію (доступність залежить від сервісу):`,
       { inline_keyboard: rows }
     );
   } catch (error) {
