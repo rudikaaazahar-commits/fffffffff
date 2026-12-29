@@ -75,6 +75,18 @@ button { cursor: pointer; }
 
 .brand-muted { color: var(--blue); }
 
+.minecraft-page-link {
+  padding: 9px 12px;
+  border: 1px solid rgba(166, 207, 69, .35);
+  border-radius: 8px;
+  color: #d7e6a9;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.minecraft-page-link:hover { border-color: var(--lime); color: var(--lime); }
+
 .api-state {
   display: flex;
   align-items: center;
@@ -443,6 +455,8 @@ footer p { margin: 0; font-weight: 500; letter-spacing: 0; text-align: right; }
   .topbar { height: 64px; padding: 0 18px; }
   .brand { font-size: 13px; }
   .api-state { font-size: 8px; }
+  .api-state span { display: none; }
+  .minecraft-page-link { padding: 7px 8px; font-size: 9px; white-space: nowrap; }
   main { width: calc(100% - 32px); }
   .intro { min-height: auto; gap: 24px; padding: 42px 0 28px; }
   h1 { font-size: 48px; }

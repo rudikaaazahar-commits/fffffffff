@@ -2,6 +2,8 @@
 
 Адаптивний сайт для пошуку статистики Brawl Stars за тегом гравця.
 
+Minecraft-сторінка доступна у `minecraft.html` і веде на офіційний Aternos для створення сервера. Aternos не надає публічного API для автоматичного створення серверів із цього сайту.
+
 ## Підключення бекенду
 
 На сайті відкрий **«Налаштувати бекенд Supercell API»** і введи публічну HTTPS-адресу свого бекенду. Фронтенд викликає `GET {BASE_URL}/players/%23{TAG}` і очікує стандартний JSON профілю Brawl Stars API, включно з `name`, `tag`, `trophies`, `highestTrophies`, `expLevel`, `3vs3Victories`, `soloVictories`, `duoVictories`, `club` та `brawlers`.

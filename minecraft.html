@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f14" />
+    <meta name="description" content="Створи Minecraft-сервер через офіційний сайт Aternos." />
+    <title>Створи Minecraft-сервер</title>
+    <link rel="stylesheet" href="./minecraft.css" />
+  </head>
+  <body>
+    <div class="world-bg" aria-hidden="true">
+      <div class="sky-glow"></div>
+      <div class="island island-left"></div>
+      <div class="island island-right"></div>
+    </div>
+
+    <header class="nav">
+      <a class="brand" href="./minecraft.html" aria-label="Minecraft сервер — головна">
+        <span class="brand-cube" aria-hidden="true"><span></span></span>
+        <span>MINECRAFT SERVER</span>
+      </a>
+      <nav class="nav-links" id="siteNavigation" aria-label="Головна навігація">
+        <a href="#steps">Як створити</a>
+        <a href="#features">Що потрібно знати</a>
+        <a href="./index.html">Brawl Stats</a>
+      </nav>
+      <button class="menu-button" id="menuButton" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="siteNavigation">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="server-status"><i aria-hidden="true"></i><span>ОФІЦІЙНИЙ ХОСТИНГ</span></div>
+          <p class="eyebrow">СВІЙ СВІТ — СВОЇ ПРАВИЛА</p>
+          <h1>СТВОРИ<br />СВІЙ СЕРВЕР</h1>
+          <p class="hero-lead">Почни створення на Aternos — без введення пароля на цьому сайті. Налаштування й запуск відбуваються безпосередньо в Aternos.</p>
+          <div class="edition-tags"><span>JAVA EDITION</span><span>BEDROCK</span></div>
+          <div class="hero-actions">
+            <a class="copy-button" href="https://aternos.org/" target="_blank" rel="noopener noreferrer">
+              <span><small>ПЕРЕЙТИ НА ОФІЦІЙНИЙ САЙТ</small><strong>Створити сервер в Aternos</strong></span>
+              <b aria-hidden="true">↗</b>
+            </a>
+            <a class="discord-button" href="#steps">Інструкція</a>
+          </div>
+          <p class="connection-note">Облікові дані вводь лише на <span>aternos.org</span></p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="pixel-sun"></div>
+          <div class="cloud cloud-one"></div>
+          <div class="cloud cloud-two"></div>
+          <div class="mountain mountain-back"></div>
+          <div class="mountain mountain-front"></div>
+          <div class="terrain"></div>
+          <div class="tree tree-left"><i></i></div>
+          <div class="tree tree-right"><i></i></div>
+          <div class="house">
+            <div class="house-roof"></div>
+            <div class="house-face"><span class="window"></span><span class="door"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Інформація про створення">
+        <article><span class="stat-icon" aria-hidden="true">↗</span><div><strong>Безпечно</strong><small>Пароль вводиться на Aternos</small></div></article>
+        <article><span class="stat-icon" aria-hidden="true">◇</span><div><strong>Java / Bedrock</strong><small>Вибери свою версію</small></div></article>
+        <article><span class="stat-icon" aria-hidden="true">▶</span><div><strong>Ти керуєш</strong><small>Запуск на сайті Aternos</small></div></article>
+      </section>
+
+      <section class="features" id="features">
+        <div class="section-heading">
+          <p>ПЕРЕД СТАРТОМ</p>
+          <h2>ЩО ВАРТО ЗНАТИ</h2>
+        </div>
+        <div class="feature-grid">
+          <article><span>01 / ХОСТИНГ</span><h3>Окремий сервіс</h3><p>Ця сторінка допомагає перейти до Aternos. Створення, запуск і зупинка сервера відбуваються на їхньому сайті.</p></article>
+          <article><span>02 / ВЕРСІЯ</span><h3>Java чи Bedrock</h3><p>Під час створення обери вид сервера, який відповідає версії Minecraft у тебе та друзів.</p></article>
+          <article><span>03 / ДОСТУП</span><h3>Адреса сервера</h3><p>Після запуску Aternos покаже адресу. Надішли її друзям, щоб вони могли приєднатися.</p></article>
+        </div>
+      </section>
+
+      <section class="rules" id="steps">
+        <div>
+          <p class="eyebrow">ШВИДКИЙ ПОЧАТОК</p>
+          <h2>ТРИ КРОКИ ДО СВОГО СВІТУ</h2>
+        </div>
+        <ol>
+          <li><span>1</span>Натисни «Створити сервер в Aternos» і увійди або зареєструйся на Aternos.</li>
+          <li><span>2</span>Створи сервер, обери Java або Bedrock та потрібну версію Minecraft.</li>
+          <li><span>3</span>Натисни Start в Aternos, дочекайся запуску й скопіюй адресу сервера.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>MINECRAFT SERVER</span>
+      <p>Сторінка-помічник; не пов’язана з Aternos або Mojang.</p>
+    </footer>
+
+    <script src="./minecraft-page.js"></script>
+  </body>
+</html>
