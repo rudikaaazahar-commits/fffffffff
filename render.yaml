@@ -11,5 +11,3 @@ services:
         value: https://rudikaaazahar-commits.github.io/fffffffff/
       - key: TELEGRAM_BOT_TOKEN
         sync: false
-      - key: TELEGRAM_WEBHOOK_SECRET
-        sync: false

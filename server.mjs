@@ -1,9 +1,10 @@
 import { createServer } from "node:http";
 import { validateTelegramInitData } from "./api/auth.mjs";
+import { deriveWebhookSecret } from "./api/telegram-secret.mjs";
 
 const port = Number(process.env.PORT) || 3000;
 const botToken = process.env.TELEGRAM_BOT_TOKEN;
-const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+const webhookSecret = botToken ? deriveWebhookSecret(botToken) : "";
 const webAppUrl = process.env.WEB_APP_URL || "https://rudikaaazahar-commits.github.io/fffffffff/";
 const allowedOrigin = new URL(webAppUrl).origin;
 const maxBodyBytes = 64 * 1024;
@@ -45,8 +46,8 @@ async function sendTelegramMessage(chatId, text, replyMarkup) {
 
 async function registerWebhook() {
   const serviceUrl = process.env.RENDER_EXTERNAL_URL;
-  if (!botToken || !webhookSecret || !serviceUrl) {
-    console.error("Webhook not registered: configure TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, and Render URL.");
+  if (!botToken || !serviceUrl) {
+    console.error("Webhook not registered: configure TELEGRAM_BOT_TOKEN and Render URL.");
     return;
   }
 
